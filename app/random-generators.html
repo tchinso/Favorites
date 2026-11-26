@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2ff">
+  <title>랜덤 생성기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #29243b;
+      --muted: #777387;
+      --line: #e9e5f1;
+      --paper: rgba(255, 255, 255, .88);
+      --purple: #7057c8;
+      --purple-dark: #5940ae;
+      --purple-soft: #f0ecff;
+      --pink-soft: #fff0f5;
+      --shadow: 0 16px 44px rgba(55, 39, 91, .08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 8% 0%, #efeaff 0, transparent 35rem),
+        radial-gradient(ellipse at 100% 30%, #fff0f5 0, transparent 34rem),
+        #f8f7fb;
+      font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+      line-height: 1.55;
+    }
+    button { font: inherit; }
+    .page { width: min(1100px, calc(100% - 36px)); margin: 0 auto; padding: 38px 0 56px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 38px; }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); font-size: 14px; font-weight: 800; letter-spacing: -.02em; }
+    .brand-mark {
+      display: grid; width: 40px; height: 40px; place-items: center; border-radius: 14px;
+      background: linear-gradient(145deg, #806be0, #aa84db); color: white; font-size: 21px;
+      box-shadow: 0 7px 16px rgba(112, 87, 200, .2);
+    }
+    .source-badge { padding: 7px 11px; border: 1px solid #e4def4; border-radius: 999px; color: #6e5aa9; background: rgba(255,255,255,.64); font-size: 12px; font-weight: 700; }
+    .hero { margin-bottom: 27px; }
+    .eyebrow { margin: 0 0 9px; color: var(--purple); font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 46px); line-height: 1.16; letter-spacing: -.055em; }
+    .hero-copy { max-width: 650px; margin: 13px 0 0; color: var(--muted); font-size: 15px; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 29px 0 20px; }
+    .toolbar p { margin: 0; color: var(--muted); font-size: 13px; }
+    .toolbar-actions { display: flex; align-items: center; gap: 10px; }
+    .tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.7); }
+    .tab {
+      border: 0; border-radius: 9px; padding: 8px 14px; color: var(--muted); background: transparent;
+      cursor: pointer; font-size: 13px; font-weight: 750; transition: .16s ease;
+    }
+    .tab:hover { color: var(--ink); }
+    .tab[aria-selected="true"] { color: white; background: var(--purple); box-shadow: 0 3px 9px rgba(112,87,200,.18); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 38px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px;
+      color: #625d70; background: white; cursor: pointer; font-size: 12px; font-weight: 750;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+    .btn:hover { border-color: #cfc4ee; background: #fbfaff; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible, .tab:focus-visible { outline: 3px solid #c9bdfa; outline-offset: 2px; }
+    .btn-primary { border-color: var(--purple); color: white; background: var(--purple); }
+    .btn-primary:hover { border-color: var(--purple-dark); color: white; background: var(--purple-dark); }
+    .btn-quiet { border-color: transparent; background: transparent; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .generator-card {
+      position: relative; display: flex; min-height: 260px; flex-direction: column; overflow: hidden;
+      border: 1px solid rgba(231, 226, 241, .95); border-radius: 19px; padding: 20px;
+      background: var(--paper); box-shadow: var(--shadow); backdrop-filter: blur(12px);
+    }
+    .generator-card::before { position: absolute; top: 0; right: 0; left: 0; height: 3px; background: var(--accent, #927ee4); content: ""; }
+    .card-head { display: flex; align-items: flex-start; gap: 12px; }
+    .card-icon { display: grid; width: 43px; height: 43px; flex: 0 0 43px; place-items: center; border-radius: 14px; background: var(--icon-bg, var(--purple-soft)); font-size: 21px; }
+    .card-title { margin: 0; font-size: 16px; font-weight: 850; letter-spacing: -.035em; }
+    .card-desc { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .result {
+      flex: 1; margin: 18px 0 16px; border: 1px solid #eeeaf5; border-radius: 13px; padding: 13px;
+      background: linear-gradient(145deg, #fff, #fcfbff); min-height: 104px;
+    }
+    .result-label { display: block; margin-bottom: 7px; color: #948da4; font-size: 10px; font-weight: 800; letter-spacing: .09em; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .result-chip { min-height: 52px; border-radius: 10px; padding: 7px 9px; background: #f7f5fc; }
+    .result-chip span { display: block; margin-bottom: 1px; color: #938ba4; font-size: 10px; }
+    .result-chip b { display: block; color: #342c4b; font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
+    .result-pair { display: grid; gap: 8px; }
+    .result-row { display: flex; align-items: flex-start; gap: 9px; color: #373148; font-size: 13px; }
+    .result-row::before { content: "✦"; color: #9a82dd; font-size: 11px; line-height: 1.7; }
+    .big-question { margin: 9px 0 2px; color: #403653; font-size: 16px; font-weight: 750; line-height: 1.55; }
+    .name-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .name-item { min-width: 0; border-radius: 10px; padding: 7px 9px; background: #f7f5fc; }
+    .name-main { display: block; color: #342c4b; font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
+    .name-sub { display: block; color: #938ba4; font-size: 10px; }
+    .card-actions { display: flex; justify-content: space-between; gap: 8px; }
+    .card-actions .btn-primary { min-width: 120px; }
+    .card-actions .copy-btn { margin-left: auto; }
+    .pane[hidden] { display: none; }
+    .footnote { margin: 22px 2px 0; color: #9a95a6; font-size: 11px; }
+    .toast {
+      position: fixed; z-index: 5; right: 20px; bottom: 20px; max-width: calc(100% - 40px);
+      border-radius: 12px; padding: 11px 15px; color: white; background: #332b47;
+      box-shadow: 0 10px 30px rgba(34, 26, 52, .22); font-size: 13px; opacity: 0; pointer-events: none;
+      transform: translateY(8px); transition: .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 700px) {
+      .page { width: min(100% - 24px, 540px); padding-top: 22px; }
+      .topline { margin-bottom: 30px; }
+      .source-badge { font-size: 10px; }
+      .toolbar { align-items: flex-start; flex-direction: column; }
+      .toolbar-actions { width: 100%; justify-content: space-between; }
+      .grid { grid-template-columns: 1fr; gap: 12px; }
+      .generator-card { min-height: 240px; padding: 17px; }
+    }
+    @media (max-width: 380px) {
+      .page { width: calc(100% - 20px); }
+      .card-actions .btn { padding-inline: 9px; }
+      .card-actions .btn-primary { min-width: 108px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topline">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">🎲</span><span>랜덤 생성기</span></div>
+      <span class="source-badge">원본 랜덤 목록 그대로</span>
+    </div>
+
+    <header class="hero">
+      <p class="eyebrow">Writing prompts & names</p>
+      <h1>막힐 때, 하나 뽑아봐.</h1>
+      <p class="hero-copy">키워드와 관계 조합부터 캐릭터 질문, 이름까지. 마음에 드는 결과가 나올 때까지 가볍게 다시 뽑을 수 있어.</p>
+    </header>
+
+    <div class="toolbar">
+      <p>결과는 이 브라우저 안에서만 만들어져.</p>
+      <div class="toolbar-actions">
+        <div class="tabs" role="tablist" aria-label="생성기 종류">
+          <button class="tab" id="tab-ideas" role="tab" aria-selected="true" aria-controls="pane-ideas">아이디어</button>
+          <button class="tab" id="tab-names" role="tab" aria-selected="false" aria-controls="pane-names">이름 짓기</button>
+        </div>
+        <button class="btn btn-quiet" id="roll-all" type="button" title="현재 탭 결과를 모두 다시 뽑기">⟳ 전체 다시 뽑기</button>
+      </div>
+    </div>
+
+    <section class="pane" id="pane-ideas" role="tabpanel" aria-labelledby="tab-ideas">
+      <div class="grid">
+        <article class="generator-card" data-generator="keyword" style="--accent:#8f7be0;--icon-bg:#f0ecff">
+          <div class="card-head"><span class="card-icon" aria-hidden="true">🎲</span><div><h2 class="card-title">키워드 주사위</h2><p class="card-desc">장소·소품·감정·상황·날씨를 하나씩 뽑아.</p></div></div>
+          <div class="result" aria-live="polite"></div>
+          <div class="card-actions"><button class="btn btn-primary" data-roll type="button">⟳ 다시 뽑기</button><button class="btn copy-btn" data-copy type="button">▢ 복사</button></div>
+        </article>
+        <article class="generator-card" data-generator="au" style="--accent:#dc8eb8;--icon-bg:#fff0f5">
+          <div class="card-head"><span class="card-icon" aria-hidden="true">✨</span><div><h2 class="card-title">AU 생성기</h2><p class="card-desc">AU + 관계 + 클리셰 두 개를 조합해.</p></div></div>
+          <div class="result" aria-live="polite"></div>
+          <div class="card-actions"><button class="btn btn-primary" data-roll type="button">⟳ 다시 뽑기</button><button class="btn copy-btn" data-copy type="button">▢ 복사</button></div>
+        </article>
+        <article class="generator-card" data-generator="interview" style="--accent:#74a7c9;--icon-bg:#edf7fc">
+          <div class="card-head"><span class="card-icon" aria-hidden="true">🎙️</span><div><h2 class="card-title">캐릭터 인터뷰</h2><p class="card-desc">캐릭터에게 던져볼 질문 세 개.</p></div></div>
+          <div class="result" aria-live="polite"></div>
+          <div class="card-actions"><button class="btn btn-primary" data-roll type="button">⟳ 다시 뽑기</button><button class="btn copy-btn" data-copy type="button">▢ 복사</button></div>
+        </article>
+        <article class="generator-card" data-generator="whatif" style="--accent:#e5ac63;--icon-bg:#fff7e9">
+          <div class="card-head"><span class="card-icon" aria-hidden="true">❔</span><div><h2 class="card-title">만약에 (What if)</h2><p class="card-desc">이야기를 비틀어볼 질문 하나.</p></div></div>
+          <div class="result" aria-live="polite"></div>
+          <div class="card-actions"><button class="btn btn-primary" data-roll type="button">⟳ 다시 뽑기</button><button class="btn copy-btn" data-copy type="button">▢ 복사</button></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="pane" id="pane-names" role="tabpanel" aria-labelledby="tab-names" hidden>
+      <div class="grid">
+        <article class="generator-card" data-generator="korean" style="--accent:#8f7be0;--icon-bg:#f0ecff">
+          <div class="card-head"><span class="card-icon" aria-hidden="true">🪪</span><div><h2 class="card-title">한국식 이름</h2><p class="card-desc">성 + 두 글자 이름을 조합해.</p></div></div>
+          <div class="result" aria-live="polite"></div>
+          <div class="card-actions"><button class="btn btn-primary" data-roll type="button">⟳ 다시 뽑기</button><button class="btn copy-btn" data-copy type="button">▢ 복사</button></div>
+        </article>
+        <article class="generator-card" data-generator="japanese" style="--accent:#dc8eb8;--icon-bg:#fff0f5">
+          <div class="card-head"><span class="card-icon" aria-hidden="true">🌸</span><div><h2 class="card-title">일본식 이름</h2><p class="card-desc">성·이름을 한자와 한글 읽기로 보여줘.</p></div></div>
+          <div class="result" aria-live="polite"></div>
+          <div class="card-actions"><button class="btn btn-primary" data-roll type="button">⟳ 다시 뽑기</button><button class="btn copy-btn" data-copy type="button">▢ 복사</button></div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // 원본 목록과 추첨 규칙: dan0030/test/js/views/tools.js
+    const pick = (items) => items[Math.floor(Math.random() * items.length)];
+    const pickN = (items, count) => [...items].sort(() => Math.random() - 0.5).slice(0, count);
+
+    const KW = {
+      장소: ['옥상', '편의점', '도서관', '버스 정류장', '바닷가', '폐교', '기차 안', '병원 복도', '놀이공원', '골목길', '눈 덮인 숲', '성당', '지하철 막차', '빨래방', '왕궁 정원', '전장의 막사'],
+      소품: ['우산', '편지', '반지', '깨진 안경', '사진 한 장', '손목시계', '목도리', '열쇠', '꽃다발', '카세트테이프', '피 묻은 손수건', '오래된 일기장', '귀걸이 한 짝', '머리끈', '초콜릿'],
+      감정: ['질투', '그리움', '안도', '후회', '설렘', '분노', '체념', '집착', '동경', '죄책감', '서운함', '두려움', '해방감'],
+      상황: ['정전', '폭우', '첫눈', '축제 전날', '이별 직전', '재회', '거짓말이 들통남', '같은 방에 갇힘', '기억을 잃음', '대신 다침', '처음으로 이름을 부름', '고백을 엿들음', '약속에 늦음'],
+      날씨: ['장마', '한여름 밤', '새벽 안개', '노을', '눈보라', '벚꽃 날림', '가을비', '맑은 겨울 아침'],
+    };
+    const AU = ['학원물', '현대 일상', '오피스', '카페·베이커리', '아이돌·연예계', '마피아·조직', '경찰·형사', '의사·병원', '스포츠', '판타지 왕국', '기사와 왕족', '마법학교', '뱀파이어', '수인', '좀비 아포칼립스', '사이버펑크', '우주 SF', '조선 시대', '서양 귀족', '회귀', '빙의', '환생', '대학 캠퍼스', '시골 마을', '탐정·추리', '해적', '사이비 종교', '게임 속 세계'];
+    const REL = ['소꿉친구', '라이벌', '계약 관계', '상사와 부하', '스승과 제자', '적대 세력', '룸메이트', '전 연인', '첫사랑', '짝사랑', '구원자와 구원받은 자', '주인과 집사', '경호원과 의뢰인', '원수의 자식', '파트너', '선후배'];
+    const TROPE = ['비 오는 날 우산 하나', '침대가 하나뿐', '가짜 연애', '첫 만남이 최악', '신분을 숨김', '다친 상대를 간호', '기억상실', '편지로만 소통', '시한부', '오해와 엇갈림', '질투 유발 작전', '한쪽만 기억하는 과거', '계약 결혼', '내기에서 짐', '취해서 한 고백', '서로를 위한 희생', '술래잡기 같은 추격', '같은 꿈을 꿈'];
+    const INTERVIEW = ['가장 오래된 기억은 무엇인가요?', '아무도 모르는 버릇이 있다면?', '가장 두려워하는 것은?', '울고 싶을 때 어디로 가나요?', '첫사랑은 어떤 사람이었나요?', '지금 주머니(가방) 안에 든 것은?', '절대 용서할 수 없는 일은?', '하루가 남았다면 무엇을 할 건가요?', '상대에게 가장 하고 싶은 말은?', '스스로 가장 싫어하는 점은?', '좋아하는 음식과 그 이유는?', '잠들기 전 마지막으로 하는 생각은?', '가장 후회하는 선택은?', '누군가 나를 한 단어로 표현한다면?', '어릴 적 꿈은 무엇이었나요?', '거짓말을 할 때 드러나는 신호는?', '최근에 웃은 이유는?', '받아본 선물 중 최고는?', '혼자 있을 때 무엇을 하나요?', '상대의 어떤 모습에 처음 반했나요?'];
+    const WHATIF = ['만약 둘 중 한 명이 기억을 잃는다면?', '만약 서로의 몸이 바뀐다면?', '만약 처음 만난 날로 돌아간다면?', '만약 둘이 적으로 태어났다면?', '만약 한 명이 먼저 죽는다면?', '만약 고백을 거절했다면?', '만약 10년 뒤에 재회한다면?', '만약 둘이 서로를 모르는 세계라면?', '만약 비밀이 모두에게 알려진다면?', '만약 하루 동안 마음의 소리가 들린다면?', '만약 아이가 생긴다면?', '만약 둘 중 하나가 인간이 아니라면?'];
+    const SURN = ['김', '이', '박', '최', '정', '강', '조', '윤', '장', '임', '한', '서', '신', '권', '황', '안', '송', '류', '홍', '백', '남궁', '선우', '독고', '제갈'];
+    const SYL = ['서', '준', '하', '윤', '도', '시', '우', '은', '지', '현', '유', '연', '민', '재', '온', '설', '린', '휘', '결', '담', '솔', '겸', '율', '진', '태', '이', '아', '로', '빈', '한', '새', '해', '별', '단', '찬', '건', '헌', '경'];
+    // 일본식 — [한자, 한글 읽기]
+    const JP_SUR = [['天野', '아마노'], ['雨宮', '아마미야'], ['一ノ瀬', '이치노세'], ['九条', '쿠조'], ['神崎', '칸자키'], ['白石', '시라이시'], ['黒崎', '쿠로사키'], ['桐生', '키류'], ['早乙女', '사오토메'], ['月島', '츠키시마'], ['柊', '히이라기'], ['朝比奈', '아사히나'], ['藤原', '후지와라'], ['鳴海', '나루미'], ['氷室', '히무로'], ['篠宮', '시노미야'], ['結城', '유우키'], ['綾瀬', '아야세'], ['水瀬', '미나세'], ['久遠', '쿠온'], ['東雲', '시노노메'], ['鷹宮', '타카미야'], ['七瀬', '나나세'], ['御影', '미카게'], ['高嶺', '타카네'], ['宵宮', '요이미야']];
+    const JP_M = [['蓮', '렌'], ['湊', '미나토'], ['陽翔', '하루토'], ['悠真', '유마'], ['律', '리츠'], ['颯', '하야테'], ['奏', '카나데'], ['蒼', '아오이'], ['樹', '이츠키'], ['凛太郎', '린타로'], ['千尋', '치히로'], ['朔', '사쿠'], ['晴', '하루'], ['響', '히비키'], ['透', '토오루'], ['慧', '케이'], ['零', '레이'], ['遥', '하루카'], ['燈真', '토우마'], ['恭弥', '쿄야']];
+    const JP_F = [['紬', '츠무기'], ['凛', '린'], ['結衣', '유이'], ['葵', '아오이'], ['楓', '카에데'], ['澪', '미오'], ['雫', '시즈쿠'], ['千夏', '치나츠'], ['小春', '코하루'], ['詩織', '시오리'], ['茜', '아카네'], ['琴音', '코토네'], ['灯', '아카리'], ['椿', '츠바키'], ['真昼', '마히루'], ['美月', '미즈키'], ['菫', '스미레'], ['花音', '카논'], ['彩葉', '이로하'], ['柚', '유즈']];
+
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    const renderChips = (rows) => '<div class="result-grid">' + rows.map(([label, value]) => '<div class="result-chip"><span>' + escapeHtml(label) + '</span><b>' + escapeHtml(value) + '</b></div>').join('') + '</div>';
+    const renderQuestions = (items) => '<div class="result-pair">' + items.map((item) => '<div class="result-row">' + escapeHtml(item) + '</div>').join('') + '</div>';
+    const renderNames = (items) => '<div class="name-list">' + items.map(([main, sub]) => '<div class="name-item"><span class="name-main">' + escapeHtml(main) + '</span>' + (sub ? '<span class="name-sub">' + escapeHtml(sub) + '</span>' : '') + '</div>').join('') + '</div>';
+
+    const generators = {
+      keyword() {
+        const result = Object.fromEntries(Object.entries(KW).map(([category, items]) => [category, pick(items)]));
+        const rows = Object.entries(result);
+        return { text: rows.map(([category, value]) => category + ': ' + value).join(' / '), html: renderChips(rows) };
+      },
+      au() {
+        const setting = pick(AU);
+        const relationship = pick(REL);
+        const tropes = pickN(TROPE, 2);
+        const rows = [['AU', setting], ['관계', relationship], ['클리셰', tropes.join(' + ')]];
+        return { text: setting + ' AU / ' + relationship + ' / ' + tropes.join(', '), html: renderChips(rows) };
+      },
+      interview() {
+        const questions = pickN(INTERVIEW, 3);
+        return { text: questions.join('\n'), html: renderQuestions(questions) };
+      },
+      whatif() {
+        const question = pick(WHATIF);
+        return { text: question, html: '<span class="result-label">WHAT IF</span><p class="big-question">' + escapeHtml(question) + '</p>' };
+      },
+      korean() {
+        const names = Array.from({ length: 6 }, () => pick(SURN) + pick(SYL) + pick(SYL));
+        return { text: names.join(', '), html: renderNames(names.map((name) => [name, ''])) };
+      },
+      japanese() {
+        const names = Array.from({ length: 6 }, (_, index) => {
+          const surname = pick(JP_SUR);
+          const given = pick(index % 2 ? JP_F : JP_M);
+          return [surname[1] + ' ' + given[1], surname[0] + ' ' + given[0] + ' · ' + (index % 2 ? '여' : '남')];
+        });
+        return { text: names.map(([main, sub]) => main + ' (' + sub + ')').join('\n'), html: renderNames(names) };
+      },
+    };
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.querySelector('#toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+    function rollCard(card) {
+      const result = generators[card.dataset.generator]();
+      card.querySelector('.result').innerHTML = result.html;
+      card.dataset.copyText = result.text;
+    }
+    async function copyCard(card) {
+      const value = card.dataset.copyText || '';
+      if (!value) return;
+      try {
+        if (!navigator.clipboard || !window.isSecureContext) throw new Error('clipboard unavailable');
+        await navigator.clipboard.writeText(value);
+        showToast('결과를 복사했어');
+      } catch {
+        const field = document.createElement('textarea');
+        field.value = value;
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        showToast(copied ? '결과를 복사했어' : '복사하지 못했어');
+      }
+    }
+
+    document.querySelectorAll('.generator-card').forEach((card) => {
+      card.addEventListener('click', (event) => {
+        if (event.target.closest('[data-roll]')) rollCard(card);
+        if (event.target.closest('[data-copy]')) copyCard(card);
+      });
+      rollCard(card);
+    });
+
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const panes = [...document.querySelectorAll('[role="tabpanel"]')];
+    function selectTab(tab) {
+      tabs.forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+      panes.forEach((pane) => { pane.hidden = pane.id !== tab.getAttribute('aria-controls'); });
+    }
+    tabs.forEach((tab) => tab.addEventListener('click', () => selectTab(tab)));
+    document.querySelector('#roll-all').addEventListener('click', () => {
+      const activePane = panes.find((pane) => !pane.hidden);
+      activePane.querySelectorAll('.generator-card').forEach(rollCard);
+    });
+  </script>
+</body>
+</html>
