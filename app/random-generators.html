@@ -67,6 +67,7 @@
     .btn-primary:hover { border-color: var(--purple-dark); color: white; background: var(--purple-dark); }
     .btn-quiet { border-color: transparent; background: transparent; }
     .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .name-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .generator-card {
       position: relative; display: flex; min-height: 260px; flex-direction: column; overflow: hidden;
       border: 1px solid rgba(231, 226, 241, .95); border-radius: 19px; padding: 20px;
@@ -113,6 +114,7 @@
       .toolbar { align-items: flex-start; flex-direction: column; }
       .toolbar-actions { width: 100%; justify-content: space-between; }
       .grid { grid-template-columns: 1fr; gap: 12px; }
+      .name-grid { grid-template-columns: 1fr; }
       .generator-card { min-height: 240px; padding: 17px; }
     }
     @media (max-width: 380px) {
@@ -126,7 +128,7 @@
   <main class="page">
     <div class="topline">
       <div class="brand"><span class="brand-mark" aria-hidden="true">🎲</span><span>랜덤 생성기</span></div>
-      <span class="source-badge">원본 랜덤 목록 그대로</span>
+      <span class="source-badge">원본 목록 + 일본 2026 이름 순위</span>
     </div>
 
     <header class="hero">
@@ -172,19 +174,28 @@
     </section>
 
     <section class="pane" id="pane-names" role="tabpanel" aria-labelledby="tab-names" hidden>
-      <div class="grid">
+      <div class="grid name-grid">
         <article class="generator-card" data-generator="korean" style="--accent:#8f7be0;--icon-bg:#f0ecff">
           <div class="card-head"><span class="card-icon" aria-hidden="true">🪪</span><div><h2 class="card-title">한국식 이름</h2><p class="card-desc">성 + 두 글자 이름을 조합해.</p></div></div>
           <div class="result" aria-live="polite"></div>
           <div class="card-actions"><button class="btn btn-primary" data-roll type="button">⟳ 다시 뽑기</button><button class="btn copy-btn" data-copy type="button">▢ 복사</button></div>
         </article>
         <article class="generator-card" data-generator="japanese" style="--accent:#dc8eb8;--icon-bg:#fff0f5">
-          <div class="card-head"><span class="card-icon" aria-hidden="true">🌸</span><div><h2 class="card-title">일본식 이름</h2><p class="card-desc">성·이름을 한자와 한글 읽기로 보여줘.</p></div></div>
+          <div class="card-head"><span class="card-icon" aria-hidden="true">🌸</span><div><h2 class="card-title">일본식 이름</h2><p class="card-desc">원본 목록에 2026년 아기 이름 상위권의 한자·읽기를 추가했어.</p></div></div>
+          <div class="result" aria-live="polite"></div>
+          <div class="card-actions"><button class="btn btn-primary" data-roll type="button">⟳ 다시 뽑기</button><button class="btn copy-btn" data-copy type="button">▢ 복사</button></div>
+        </article>
+        <article class="generator-card" data-generator="western" style="--accent:#74a7c9;--icon-bg:#edf7fc">
+          <div class="card-head"><span class="card-icon" aria-hidden="true">👑</span><div><h2 class="card-title">서양 판타지 이름</h2><p class="card-desc">원본에 있던 이름 조각을 조합해.</p></div></div>
           <div class="result" aria-live="polite"></div>
           <div class="card-actions"><button class="btn btn-primary" data-roll type="button">⟳ 다시 뽑기</button><button class="btn copy-btn" data-copy type="button">▢ 복사</button></div>
         </article>
       </div>
     </section>
+
+    <p class="footnote">
+      일본 이름은 たまひよ의 <a href="https://st.benesse.ne.jp/ninshin/name/boy/name-ranking/" target="_blank" rel="noreferrer">2026 남자 아기 이름</a>·<a href="https://st.benesse.ne.jp/ninshin/name/girl/name-ranking/" target="_blank" rel="noreferrer">여자 아기 이름</a> 순위에서 한자와 대표 읽기를 더했어. (2026년 1~9월 출생 164,922명 조사)
+    </p>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -207,10 +218,48 @@
     const WHATIF = ['만약 둘 중 한 명이 기억을 잃는다면?', '만약 서로의 몸이 바뀐다면?', '만약 처음 만난 날로 돌아간다면?', '만약 둘이 적으로 태어났다면?', '만약 한 명이 먼저 죽는다면?', '만약 고백을 거절했다면?', '만약 10년 뒤에 재회한다면?', '만약 둘이 서로를 모르는 세계라면?', '만약 비밀이 모두에게 알려진다면?', '만약 하루 동안 마음의 소리가 들린다면?', '만약 아이가 생긴다면?', '만약 둘 중 하나가 인간이 아니라면?'];
     const SURN = ['김', '이', '박', '최', '정', '강', '조', '윤', '장', '임', '한', '서', '신', '권', '황', '안', '송', '류', '홍', '백', '남궁', '선우', '독고', '제갈'];
     const SYL = ['서', '준', '하', '윤', '도', '시', '우', '은', '지', '현', '유', '연', '민', '재', '온', '설', '린', '휘', '결', '담', '솔', '겸', '율', '진', '태', '이', '아', '로', '빈', '한', '새', '해', '별', '단', '찬', '건', '헌', '경'];
+    const WEST1 = ['엘', '루', '아', '세', '카', '레', '이', '노', '테', '리', '에', '시', '로', '베', '디'];
+    const WEST2 = ['리안', '시스', '오넬', '드릭', '라', '비아', '레인', '엔', '토르', '니아', '셀', '로즈', '안', '카엘', '도르'];
     // 일본식 — [한자, 한글 읽기]
     const JP_SUR = [['天野', '아마노'], ['雨宮', '아마미야'], ['一ノ瀬', '이치노세'], ['九条', '쿠조'], ['神崎', '칸자키'], ['白石', '시라이시'], ['黒崎', '쿠로사키'], ['桐生', '키류'], ['早乙女', '사오토메'], ['月島', '츠키시마'], ['柊', '히이라기'], ['朝比奈', '아사히나'], ['藤原', '후지와라'], ['鳴海', '나루미'], ['氷室', '히무로'], ['篠宮', '시노미야'], ['結城', '유우키'], ['綾瀬', '아야세'], ['水瀬', '미나세'], ['久遠', '쿠온'], ['東雲', '시노노메'], ['鷹宮', '타카미야'], ['七瀬', '나나세'], ['御影', '미카게'], ['高嶺', '타카네'], ['宵宮', '요이미야']];
-    const JP_M = [['蓮', '렌'], ['湊', '미나토'], ['陽翔', '하루토'], ['悠真', '유마'], ['律', '리츠'], ['颯', '하야테'], ['奏', '카나데'], ['蒼', '아오이'], ['樹', '이츠키'], ['凛太郎', '린타로'], ['千尋', '치히로'], ['朔', '사쿠'], ['晴', '하루'], ['響', '히비키'], ['透', '토오루'], ['慧', '케이'], ['零', '레이'], ['遥', '하루카'], ['燈真', '토우마'], ['恭弥', '쿄야']];
-    const JP_F = [['紬', '츠무기'], ['凛', '린'], ['結衣', '유이'], ['葵', '아오이'], ['楓', '카에데'], ['澪', '미오'], ['雫', '시즈쿠'], ['千夏', '치나츠'], ['小春', '코하루'], ['詩織', '시오리'], ['茜', '아카네'], ['琴音', '코토네'], ['灯', '아카리'], ['椿', '츠바키'], ['真昼', '마히루'], ['美月', '미즈키'], ['菫', '스미레'], ['花音', '카논'], ['彩葉', '이로하'], ['柚', '유즈']];
+    // 2026 たまひよ 전체 이름 순위 상위 50위의 [한자, 한글 읽기, 일본어 히라가나 읽기].
+    const JP_M_BASE = [['蓮', '렌', 'れん'], ['湊', '미나토', 'みなと'], ['陽翔', '하루토', 'はると'], ['悠真', '유마', 'ゆうま'], ['律', '리츠', 'りつ'], ['颯', '하야테', 'はやて'], ['奏', '카나데', 'かなで'], ['蒼', '아오이', 'あおい'], ['樹', '이츠키', 'いつき'], ['凛太郎', '린타로', 'りんたろう'], ['千尋', '치히로', 'ちひろ'], ['朔', '사쿠', 'さく'], ['晴', '하루', 'はる'], ['響', '히비키', 'ひびき'], ['透', '토오루', 'とおる'], ['慧', '케이', 'けい'], ['零', '레이', 'れい'], ['遥', '하루카', 'はるか'], ['燈真', '토우마', 'とうま'], ['恭弥', '쿄야', 'きょうや']];
+    const JP_M_2026 = [
+      ['朔', '사쿠', 'さく'], ['碧', '아오', 'あお'], ['朝陽', '아사히', 'あさひ'], ['蓮', '렌', 'れん'], ['湊', '미나토', 'みなと'],
+      ['蒼空', '소라', 'そら'], ['颯真', '소마', 'そうま'], ['陽翔', '하루토', 'はると'], ['晴', '하루', 'はる'], ['凪', '나기', 'なぎ'],
+      ['陽向', '히나타', 'ひなた'], ['律', '리츠', 'りつ'], ['颯', '하야테', 'はやて'], ['暖', '단', 'だん'], ['琉生', '루이', 'るい'],
+      ['結翔', '유이토', 'ゆいと'], ['陽', '하루', 'はる'], ['悠真', '유마', 'ゆうま'], ['樹', '이츠키', 'いつき'], ['湊斗', '미나토', 'みなと'],
+      ['伊織', '이오리', 'いおり'], ['大和', '야마토', 'やまと'], ['蒼真', '소마', 'そうま'], ['蒼', '아오', 'あお'], ['律希', '리츠키', 'りつき'],
+      ['旭', '아사히', 'あさひ'], ['湊翔', '미나토', 'みなと'], ['千颯', '치하야', 'ちはや'], ['仁', '진', 'じん'], ['碧斗', '아오토', 'あおと'],
+      ['一颯', '이부키', 'いぶき'], ['大翔', '히로토', 'ひろと'], ['千隼', '치하야', 'ちはや'], ['陽大', '히나타', 'ひなた'], ['陽斗', '하루토', 'はると'],
+      ['蒼大', '소타', 'そうた'], ['大晴', '타이세이', 'たいせい'], ['理玖', '리쿠', 'りく'], ['葵', '아오이', 'あおい'], ['岳', '가쿠', 'がく'],
+      ['結斗', '유이토', 'ゆいと'], ['翠', '스이', 'すい'], ['然', '젠', 'ぜん'], ['奏汰', '카나타', 'かなた'], ['奏翔', '카나토', 'かなと'],
+      ['海翔', '카이토', 'かいと'], ['朔空', '사쿠', 'さく'], ['朔玖', '사쿠', 'さく'], ['悠陽', '유우히', 'ゆうひ'], ['藍', '란', 'らん']
+    ];
+    const JP_F_BASE = [['紬', '츠무기', 'つむぎ'], ['凛', '린', 'りん'], ['結衣', '유이', 'ゆい'], ['葵', '아오이', 'あおい'], ['楓', '카에데', 'かえで'], ['澪', '미오', 'みお'], ['雫', '시즈쿠', 'しずく'], ['千夏', '치나츠', 'ちなつ'], ['小春', '코하루', 'こはる'], ['詩織', '시오리', 'しおり'], ['茜', '아카네', 'あかね'], ['琴音', '코토네', 'ことね'], ['灯', '아카리', 'あかり'], ['椿', '츠바키', 'つばき'], ['真昼', '마히루', 'まひる'], ['美月', '미즈키', 'みずき'], ['菫', '스미레', 'すみれ'], ['花音', '카논', 'かのん'], ['彩葉', '이로하', 'いろは'], ['柚', '유즈', 'ゆず']];
+    const JP_F_2026 = [
+      ['陽葵', '히마리', 'ひまり'], ['凛', '린', 'りん'], ['彩葉', '이로하', 'いろは'], ['澪', '미오', 'みお'], ['琴葉', '코토하', 'ことは'],
+      ['陽菜', '히나', 'ひな'], ['翠', '스이', 'すい'], ['葵', '아오이', 'あおい'], ['絃葉', '이토하', 'いとは'], ['結菜', '유이나', 'ゆいな'],
+      ['美桜', '미오', 'みお'], ['心陽', '코하루', 'こはる'], ['結愛', '유아', 'ゆあ'], ['結月', '유즈키', 'ゆづき'], ['紬', '츠무기', 'つむぎ'],
+      ['咲茉', '에마', 'えま'], ['心晴', '코하루', 'こはる'], ['心春', '코하루', 'こはる'], ['紬希', '츠무기', 'つむぎ'], ['杏', '안', 'あん'],
+      ['凪', '나기', 'なぎ'], ['咲良', '사쿠라', 'さくら'], ['芽依', '메이', 'めい'], ['茉白', '마시로', 'ましろ'], ['蘭', '란', 'らん'],
+      ['結衣', '유이', 'ゆい'], ['凪咲', '나기사', 'なぎさ'], ['莉子', '리코', 'りこ'], ['詩', '우타', 'うた'], ['柚葉', '유즈하', 'ゆずは'],
+      ['紗菜', '사나', 'さな'], ['紬葵', '츠무기', 'つむぎ'], ['愛茉', '에마', 'えま'], ['陽彩', '히이로', 'ひいろ'], ['莉愛', '리아', 'りあ'],
+      ['陽菜乃', '히나노', 'ひなの'], ['琴音', '코토네', 'ことね'], ['結', '유이', 'ゆい'], ['彩羽', '이로하', 'いろは'], ['紗奈', '사나', 'さな'],
+      ['風花', '후우카', 'ふうか'], ['桜', '사쿠라', 'さくら'], ['茉莉', '마츠리', 'まつり'], ['凪紗', '나기사', 'なぎさ'], ['一華', '이치카', 'いちか'],
+      ['心結', '미유', 'みゆ'], ['詩葉', '우타하', 'うたは'], ['希帆', '키호', 'きほ'], ['柚乃', '유노', 'ゆの'], ['陽咲', '히나타', 'ひなた']
+    ];
+    function mergeNames(original, ranked) {
+      const seen = new Set();
+      return [...original, ...ranked].filter(([kanji, , kana]) => {
+        const key = kanji + '|' + kana;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+    const JP_M = mergeNames(JP_M_BASE, JP_M_2026);
+    const JP_F = mergeNames(JP_F_BASE, JP_F_2026);
 
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     const renderChips = (rows) => '<div class="result-grid">' + rows.map(([label, value]) => '<div class="result-chip"><span>' + escapeHtml(label) + '</span><b>' + escapeHtml(value) + '</b></div>').join('') + '</div>';
@@ -246,9 +295,13 @@
         const names = Array.from({ length: 6 }, (_, index) => {
           const surname = pick(JP_SUR);
           const given = pick(index % 2 ? JP_F : JP_M);
-          return [surname[1] + ' ' + given[1], surname[0] + ' ' + given[0] + ' · ' + (index % 2 ? '여' : '남')];
+          return [surname[1] + ' ' + given[1], surname[0] + ' ' + given[0] + ' · ' + given[2] + ' · ' + (index % 2 ? '여' : '남')];
         });
         return { text: names.map(([main, sub]) => main + ' (' + sub + ')').join('\n'), html: renderNames(names) };
+      },
+      western() {
+        const names = Array.from({ length: 6 }, () => pick(WEST1) + pick(WEST2));
+        return { text: names.join(', '), html: renderNames(names.map((name) => [name, ''])) };
       },
     };
 
