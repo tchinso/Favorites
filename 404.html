@@ -8,7 +8,13 @@
 <body>
   <main>
     <h1>페이지를 찾을 수 없습니다</h1>
-    <p>주소를 확인하거나 브라우저의 뒤로 가기 버튼으로 이전 페이지로 돌아가세요.</p>
+    <p>주소를 확인하거나 도구 목록에서 다시 선택하세요.</p>
+    <p><a id="home-link" href="/">도구 목록으로 돌아가기</a></p>
   </main>
+  <script>
+    if (location.pathname === "/Favorites" || location.pathname.startsWith("/Favorites/")) {
+      document.getElementById("home-link").href = "/Favorites/";
+    }
+  </script>
 </body>
 </html>
